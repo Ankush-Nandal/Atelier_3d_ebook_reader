@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atelier — 3D Book Reader</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#111311;--panel:#191d19;--muted:#9a9f96;--ink:#f2efe6;--gold:#c5a875;--line:#30362f}
+*{box-sizing:border-box}body{margin:0;position:relative;isolation:isolate;overflow-x:hidden;
+background-color:#14231f;
+background-image:linear-gradient(180deg,rgba(12,22,20,.46),rgba(10,19,16,.78)),url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAxNjAwIDEwMDAnPgo8ZGVmcz4KIDxsaW5lYXJHcmFkaWVudCBpZD0nc2t5JyB4MT0nMCcgeTE9JzAnIHgyPScwJyB5Mj0nMSc+PHN0b3Agc3RvcC1jb2xvcj0nIzE3MmIyYicvPjxzdG9wIG9mZnNldD0nLjQ4JyBzdG9wLWNvbG9yPScjMzQ0YjQ3Jy8+PHN0b3Agb2Zmc2V0PScxJyBzdG9wLWNvbG9yPScjMTcyNTIyJy8+PC9saW5lYXJHcmFkaWVudD4KIDxyYWRpYWxHcmFkaWVudCBpZD0nZ2xvdyc+PHN0b3Agc3RvcC1jb2xvcj0nI2U1ZDZhZCcgc3RvcC1vcGFjaXR5PScuNDInLz48c3RvcCBvZmZzZXQ9JzEnIHN0b3AtY29sb3I9JyNkOGM2OWMnIHN0b3Atb3BhY2l0eT0nMCcvPjwvcmFkaWFsR3JhZGllbnQ+CiA8bGluZWFyR3JhZGllbnQgaWQ9J21vdW50JyB4MT0nMCcgeTE9JzAnIHgyPScwJyB5Mj0nMSc+PHN0b3Agc3RvcC1jb2xvcj0nIzYyNzk2ZCcvPjxzdG9wIG9mZnNldD0nMScgc3RvcC1jb2xvcj0nIzI0M2EzMicvPjwvbGluZWFyR3JhZGllbnQ+CiA8bGluZWFyR3JhZGllbnQgaWQ9J2Zyb250JyB4MT0nMCcgeTE9JzAnIHgyPScwJyB5Mj0nMSc+PHN0b3Agc3RvcC1jb2xvcj0nIzI2M2MzNCcvPjxzdG9wIG9mZnNldD0nMScgc3RvcC1jb2xvcj0nIzEwMWIxOCcvPjwvbGluZWFyR3JhZGllbnQ+CiA8ZmlsdGVyIGlkPSdibHVyJz48ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPScyNCcvPjwvZmlsdGVyPgo8L2RlZnM+CjxyZWN0IHdpZHRoPScxNjAwJyBoZWlnaHQ9JzEwMDAnIGZpbGw9J3VybCgjc2t5KScvPgo8ZWxsaXBzZSBjeD0nMTExMCcgY3k9JzI1MCcgcng9JzQyMCcgcnk9JzMzMCcgZmlsbD0ndXJsKCNnbG93KScvPgo8Y2lyY2xlIGN4PScxMTEwJyBjeT0nMjUwJyByPSc3NicgZmlsbD0nI2U4ZGZjMycgb3BhY2l0eT0nLjc4Jy8+CjxjaXJjbGUgY3g9JzExMTAnIGN5PScyNTAnIHI9JzExMicgZmlsbD0nI2U4ZGZjMycgb3BhY2l0eT0nLjEwJyBmaWx0ZXI9J3VybCgjYmx1ciknLz4KPGcgZmlsbD0nI2RjZTRkOScgb3BhY2l0eT0nLjU1Jz4KIDxjaXJjbGUgY3g9JzI0MCcgY3k9JzE3MCcgcj0nMicvPjxjaXJjbGUgY3g9JzQxMCcgY3k9JzI2MCcgcj0nMS41Jy8+PGNpcmNsZSBjeD0nNjgwJyBjeT0nMTMwJyByPScyJy8+CiA8Y2lyY2xlIGN4PSc4NzAnIGN5PScyMDUnIHI9JzEuNScvPjxjaXJjbGUgY3g9JzEzMjAnIGN5PScxMjAnIHI9JzInLz48Y2lyY2xlIGN4PScxNDYwJyBjeT0nMzQwJyByPScxLjUnLz4KIDxjaXJjbGUgY3g9JzEwMjAnIGN5PSc5MCcgcj0nMS41Jy8+PGNpcmNsZSBjeD0nNTUwJyBjeT0nODAnIHI9JzEuMicvPjxjaXJjbGUgY3g9JzE1MCcgY3k9JzM1MCcgcj0nMS4zJy8+CjwvZz4KPHBhdGggZD0nTTAgNjAwIEwxNzAgNDMwIDI4MCA1MjAgNDcwIDMzNSA2MzAgNTIwIDgwMCAzOTAgOTgwIDU2MCAxMTYwIDM5MCAxMzMwIDUzMCAxNDgwIDQxMCAxNjAwIDUyMCBWMTAwMCBIMFonIGZpbGw9JyMzNDRjNDMnIG9wYWNpdHk9Jy43Jy8+CjxwYXRoIGQ9J00wIDY5MCBMMTkwIDUyMCAzNTAgNjYwIDU2MCA0NTAgNzYwIDY1MCA5ODAgNDcwIDExODAgNjcwIDEzODAgNTAwIDE2MDAgNjYwIFYxMDAwIEgwWicgZmlsbD0ndXJsKCNtb3VudCknLz4KPHBhdGggZD0nTTAgNzcwIFEyMzAgNjUwIDQ1MCA3NDAgVDkwMCA3MjAgVDEzMjAgNzQwIFQxNjAwIDY5MCBWMTAwMCBIMFonIGZpbGw9JyMyNjNkMzQnLz4KPHBhdGggZD0nTTAgODIwIFEyNTAgNzIwIDUwMCA4MTAgVDEwMDAgNzkwIFQxNjAwIDc3MCBWMTAwMCBIMFonIGZpbGw9J3VybCgjZnJvbnQpJy8+CjxnIG9wYWNpdHk9Jy4zOCcgZmlsbD0nIzlkYjJhMSc+CiA8cGF0aCBkPSdNMTUwIDc3MCBsLTM4IDk1IGg3NnogTTIwNSA3NDUgbC00NSAxMTAgaDkweiBNMTM5MCA3NDUgbC00NSAxMTUgaDkweiBNMTQ2MCA3MzAgbC01MCAxMzAgaDEwMHonLz4KPC9nPgo8cGF0aCBkPSdNMCA5MTAgUTM2MCA4NDAgNzIwIDkwMCBUMTYwMCA4NzAgVjEwMDAgSDBaJyBmaWxsPScjMGQxNzE0JyBvcGFjaXR5PScuNjUnLz4KPC9zdmc+");
+background-size:cover;background-position:center center;background-attachment:fixed;
+color:var(--ink);font-family:"DM Sans",sans-serif;min-height:100vh}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+background:radial-gradient(ellipse at 50% 35%,rgba(220,205,163,.10),transparent 38%),
+linear-gradient(90deg,rgba(9,18,15,.25),transparent 50%,rgba(9,18,15,.22));
+}
+@keyframes ambientDrift{from{transform:translate3d(-1.5%,0,0) scale(1)}to{transform:translate3d(1.5%,-1%,0) scale(1.06)}}
+
+.ambient-orb{position:fixed;z-index:0;pointer-events:none;border-radius:50%;filter:blur(65px);opacity:.16;mix-blend-mode:screen}
+.ambient-orb.one{width:340px;height:340px;left:-110px;top:22%;background:#8eaa91;animation:orbFloat 18s ease-in-out infinite alternate}
+.ambient-orb.two{width:390px;height:390px;right:-150px;top:42%;background:#7897a0;animation:orbFloat 23s ease-in-out infinite alternate-reverse}
+.ambient-orb.three{width:220px;height:220px;left:42%;bottom:-130px;background:#c6a879;opacity:.13;animation:orbFloat 20s ease-in-out infinite alternate}
+@keyframes orbFloat{from{transform:translate3d(0,-12px,0) scale(.96)}to{transform:translate3d(28px,22px,0) scale(1.08)}}
+
+header{position:relative;z-index:1;height:76px;padding:0 clamp(18px,4vw,58px);display:flex;align-items:center;justify-content:space-between;
+border-bottom:1px solid #d6bd8a22;background:linear-gradient(180deg,#10140fdd,#10140f88);
+backdrop-filter:blur(18px);box-shadow:0 12px 35px #0003}
+.brand{font-family:"Playfair Display",serif;font-size:25px;letter-spacing:.4px}.brand span{color:var(--gold)}.header-right{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px;letter-spacing:1.4px;text-transform:uppercase}
+.header-right a{color:var(--gold);text-decoration:none;border:1px solid rgba(214,190,130,.35);padding:8px 12px;border-radius:999px;letter-spacing:1px;transition:all .25s ease}
+.header-right a:hover{background:rgba(214,190,130,.13);border-color:var(--gold);transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.18)}
+main{position:relative;z-index:1;max-width:1250px;margin:auto;padding:34px 24px 30px}.intro{text-align:center;margin-bottom:24px}.eyebrow{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:9px}.intro h1{font:600 clamp(27px,4vw,42px)/1.15 "Playfair Display",serif;margin:0 0 9px}.intro p{color:var(--muted);font-size:14px;margin:0}
+.toolbar{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin:22px 0 18px}
+button,.upload-label{border:1px solid var(--line);background:#202620;color:var(--ink);padding:11px 16px;border-radius:8px;font:500 13px "DM Sans";cursor:pointer;transition:.2s;display:inline-flex;align-items:center;gap:8px}
+button:hover,.upload-label:hover{border-color:var(--gold);background:#2a3028;transform:translateY(-2px);box-shadow:0 7px 18px #0004}
+button:active,.upload-label:active{transform:translateY(0) scale(.98)}
+.reader-shell.drag-active{border-color:var(--gold);box-shadow:0 0 0 3px #c5a87522,0 35px 100px #0009,inset 0 0 70px #c5a87516}button:disabled{opacity:.35;cursor:not-allowed}
+.primary{background:var(--gold);border-color:var(--gold);color:#171711;font-weight:700}.primary:hover{background:#d4b989;color:#171711}.upload-label input{display:none}
+.reader-shell{position:relative;min-height:490px;display:flex;align-items:center;justify-content:center;padding:28px 16px 22px;
+border:1px solid #d6bd8a2b;border-radius:20px;
+background:linear-gradient(145deg,rgba(45,55,43,.72),rgba(15,20,16,.88)),
+radial-gradient(ellipse at 50% 100%,rgba(177,139,83,.14),transparent 55%);
+box-shadow:0 35px 100px #0009,inset 0 1px #fff2,inset 0 -1px #d6bd8a16;overflow:hidden;
+perspective:1800px}
+.reader-shell:after{content:"";position:absolute;left:8%;right:8%;bottom:18px;height:30px;border-radius:50%;
+background:#0009;filter:blur(22px);transform:rotateX(72deg);pointer-events:none}
+.reader-shell:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,#ffffff08,transparent 62%);pointer-events:none}
+#book-wrap{position:relative;z-index:1;width:min(100%,1000px);display:flex;justify-content:center;align-items:center;min-height:420px}
+#book{margin:auto!important;transform-style:preserve-3d;filter:drop-shadow(0 30px 24px #0008);animation:bookArrive .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes bookArrive{0%{opacity:0;transform:translateY(28px) rotateX(8deg) scale(.94)}100%{opacity:1;transform:translateY(0) rotateX(0) scale(1)}}
+.stf__parent{perspective:1800px!important}
+.stf__block{transform-style:preserve-3d!important}
+.stf__item{transform-style:preserve-3d!important;backface-visibility:hidden}
+.stf__item.--flipping{filter:drop-shadow(0 18px 14px #0007)}
+.page{background:linear-gradient(110deg,#e9dfce,#fbf5e9 16%,#eee5d5 100%);color:#28251f;overflow:hidden;position:relative;
+box-shadow:inset 0 0 0 1px #a58b6333,inset 5px 0 12px #8b76531c}
+.page:after{content:"";position:absolute;inset:0;pointer-events:none;
+background:linear-gradient(90deg,#58462a18,transparent 10%,transparent 88%,#58462a12),
+radial-gradient(ellipse at 50% 0%,#fff7,transparent 35%)}
+.page-inner{height:100%;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;
+background:linear-gradient(110deg,#f7f1e5 0%,#f2eadc 48%,#eae0cf 100%);position:relative;
+box-shadow:inset 0 0 25px #8b76530d}
+.page canvas{display:block;max-width:100%;max-height:calc(100% - 26px);object-fit:contain;box-shadow:0 2px 10px #5e4e3420}
+.page-number{font:11px "Playfair Display",serif;color:#857a68;margin-top:9px}
+.empty-state{max-width:460px;text-align:center;padding:45px 24px;position:relative;z-index:2}
+.book-icon{width:76px;height:90px;margin:0 auto 22px;position:relative;border-radius:5px 10px 10px 5px;background:linear-gradient(90deg,#745a39 0 9%,#b18c58 10% 100%);box-shadow:8px 10px 18px #0006,inset 3px 0 5px #f4d8a055}
+.book-icon:before{content:"";position:absolute;left:13px;right:10px;top:16px;bottom:16px;border:1px solid #f2dfbd88;border-radius:2px}
+.book-icon:after{content:"A";position:absolute;inset:0;display:grid;place-items:center;font:30px "Playfair Display";color:#f2dfbd}
+.empty-state h2{font:600 25px "Playfair Display";margin:0 0 9px}.empty-state p{color:var(--muted);font-size:13px;line-height:1.7;margin:0 0 22px}
+.status{min-height:18px;text-align:center;color:var(--muted);font-size:12px;margin-top:13px}
+.progress-area{max-width:720px;margin:20px auto 0;display:flex;align-items:center;gap:14px;color:var(--muted);font-size:12px}
+.progress-track{height:3px;background:#ffffff18;flex:1;border-radius:5px;overflow:hidden}.progress-fill{height:100%;width:0;background:var(--gold);transition:width .25s}
+.footer-controls{display:flex;justify-content:center;align-items:center;gap:16px;margin-top:17px}.page-count{min-width:105px;text-align:center;font-size:13px;color:#ddd6c8;font-variant-numeric:tabular-nums}
+.hint{text-align:center;color:#737b70;font-size:11px;margin-top:18px}
+#file-input{display:none}
+
+.upload-scene{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;
+background:radial-gradient(ellipse at 50% 42%,rgba(91,119,103,.38),rgba(10,17,15,.94) 68%);
+backdrop-filter:blur(18px);perspective:1200px}
+.upload-scene.visible{display:flex;animation:sceneFade .45s ease both}
+@keyframes sceneFade{from{opacity:0}to{opacity:1}}
+.upload-card{width:min(390px,calc(100vw - 36px));padding:34px 28px 28px;text-align:center;
+border:1px solid #d8c39a44;border-radius:22px;background:linear-gradient(145deg,#26342ddf,#131c19ed);
+box-shadow:0 35px 100px #0009,inset 0 1px #fff2;transform-style:preserve-3d}
+.book-loader{height:160px;display:flex;align-items:center;justify-content:center;perspective:900px;margin-bottom:10px}
+.loader-book{position:relative;width:106px;height:132px;transform-style:preserve-3d;transform:rotateY(-25deg) rotateX(8deg);animation:bookHover 2.6s ease-in-out infinite}
+.loader-pages{position:absolute;inset:4px 0 4px 8px;border-radius:3px 8px 8px 3px;
+background:repeating-linear-gradient(90deg,#eee5d4 0 2px,#cfc2aa 2px 3px);
+box-shadow:5px 5px 0 #b9aa91,9px 8px 0 #94846b,13px 11px 18px #0007;transform:translateZ(-5px)}
+.loader-cover{position:absolute;inset:0;border-radius:4px 10px 10px 4px;
+background:linear-gradient(110deg,#314d40 0%,#58745d 48%,#263d33 100%);
+border:1px solid #c8b184;box-shadow:inset 5px 0 8px #0004,inset -2px 0 4px #fff2,12px 14px 24px #0008;
+transform-origin:left center;transform:rotateY(-4deg);animation:coverOpen 3s ease-in-out infinite}
+.loader-cover:before{content:"";position:absolute;inset:13px 11px;border:1px solid #d9c69b99;border-radius:2px}
+.loader-cover:after{content:"✦";position:absolute;inset:0;display:grid;place-items:center;color:#e3d0a7;font:26px "Playfair Display"}
+.loader-spine{position:absolute;left:-5px;top:0;width:9px;height:100%;border-radius:4px 0 0 4px;background:linear-gradient(90deg,#1b3027,#8b7049,#314c3d);transform:rotateY(-90deg);transform-origin:right}
+@keyframes bookHover{0%,100%{transform:translateY(3px) rotateY(-25deg) rotateX(8deg)}50%{transform:translateY(-9px) rotateY(-12deg) rotateX(2deg)}}
+@keyframes coverOpen{0%,15%,100%{transform:rotateY(-4deg)}50%,78%{transform:rotateY(-38deg)}}
+.upload-title{font:600 24px "Playfair Display",serif;margin:5px 0 8px}
+.upload-subtitle{font-size:13px;line-height:1.65;color:#c2cbbf;margin:0 auto 21px;max-width:290px}
+.upload-track{height:4px;background:#ffffff20;border-radius:8px;overflow:hidden;margin:0 0 10px}
+.upload-track-fill{height:100%;width:0;background:linear-gradient(90deg,#9cb89d,#d6bd8a);border-radius:8px;transition:width .35s ease}
+.upload-percent{font-size:11px;letter-spacing:1.5px;color:#d9c69b;font-variant-numeric:tabular-nums}
+.upload-stage{font-size:11px;color:#9eaa9d;margin-top:10px;min-height:16px}
+@media(prefers-reduced-motion:reduce){.loader-book,.loader-cover,.ambient-orb{animation:none!important}}
+
+@media(hover:hover) and (pointer:fine){.reader-shell:hover{box-shadow:0 40px 110px #000a,inset 0 1px #fff2,inset 0 -1px #d6bd8a16}.reader-shell:hover #book{filter:drop-shadow(0 36px 28px #0009)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+@media(max-width:650px){main{padding:25px 12px}.reader-shell{padding:12px 4px;min-height:360px}.intro{margin-bottom:18px}.toolbar{gap:7px}.toolbar button,.upload-label{padding:10px 12px;font-size:12px}#book-wrap{min-height:300px}.footer-controls{gap:9px}.header-right{font-size:10px}}
+
+/* --- Personal library and cinematic book arrival --- */
+.library-section{margin:26px 0 28px;padding:22px 22px 25px;border:1px solid #d6bd8a2b;border-radius:18px;
+  background:linear-gradient(145deg,rgba(30,42,34,.84),rgba(12,19,16,.88));box-shadow:0 22px 60px #0006}
+.library-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:17px}
+.library-heading h2{font:600 25px "Playfair Display",serif;margin:0}
+.library-heading p{font-size:12px;color:var(--muted);margin:5px 0 0}
+.library-count{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold)}
+.shelf{position:relative;display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:22px 18px;padding:14px 12px 28px;
+  background:linear-gradient(180deg,#17251f88,#0b1511aa);border-radius:12px;perspective:1000px}
+.shelf:after{content:"";position:absolute;bottom:8px;left:1%;right:1%;height:13px;border-radius:3px;
+  background:linear-gradient(180deg,#9a7447,#533b27 45%,#211c16);box-shadow:0 9px 15px #0008,0 2px 0 #d4b17a55;pointer-events:none}
+.shelf-book{position:relative;z-index:1;min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  padding:14px 10px 13px;border:1px solid #d8c39a40;border-radius:5px 9px 5px 4px;
+  background:linear-gradient(105deg,#263d32 0%,#49634c 45%,#26392e 100%);
+  box-shadow:inset 5px 0 8px #0005,inset -2px 0 5px #fff2,7px 10px 16px #0008;
+  transform:rotateY(-7deg) translateZ(0);transform-style:preserve-3d;cursor:pointer;transition:transform .35s,box-shadow .35s}
+.shelf-book:nth-child(3n+2){background:linear-gradient(105deg,#59402e,#92704a 48%,#493326)}
+.shelf-book:nth-child(3n){background:linear-gradient(105deg,#293b50,#526c7b 48%,#253747)}
+.shelf-book:hover{transform:translateY(-12px) rotateY(-2deg) scale(1.035);box-shadow:inset 5px 0 8px #0005,12px 22px 25px #0009}
+.shelf-book:before{content:"";position:absolute;inset:10px 9px;border:1px solid #e3d0a788;border-radius:2px;pointer-events:none}
+.shelf-book:after{content:"";position:absolute;left:5px;top:0;bottom:0;width:5px;background:linear-gradient(90deg,#0005,#e5d0a355,#0002)}
+.shelf-book .book-mark{font:25px "Playfair Display";color:#ead7ad;margin:auto 0 12px;text-shadow:0 2px 8px #0008}
+.shelf-book strong{position:relative;z-index:1;max-width:100%;font:600 13px/1.35 "Playfair Display",serif;color:#f5e8cb;text-align:center;overflow-wrap:anywhere}
+.shelf-book small{position:relative;z-index:1;color:#e2d2b5b8;font-size:10px;margin-top:7px}
+.shelf-book .remove-book{position:absolute;z-index:3;right:6px;top:5px;border:0;background:#101711aa;padding:4px 7px;font-size:10px}
+.shelf-empty{grid-column:1/-1;text-align:center;padding:24px 10px;color:#aab2a6;font-size:13px}
+.link-adder{display:flex;gap:9px;max-width:760px;margin:0 auto 22px;flex-wrap:wrap;justify-content:center}
+.link-adder input{flex:1 1 300px;min-width:0;padding:11px 13px;border:1px solid #566052;border-radius:8px;background:#111a15;color:var(--ink);font:13px "DM Sans"}
+.link-adder input:focus{outline:1px solid var(--gold);border-color:var(--gold)}
+.link-note{width:100%;text-align:center;color:#899487;font-size:11px;margin-top:-2px}
+#flight-book{position:fixed;z-index:100;left:50%;top:48%;width:100px;height:138px;pointer-events:none;opacity:0;
+  transform-style:preserve-3d;background:linear-gradient(105deg,#263d32,#58745d 50%,#24392f);
+  border:1px solid #d8c39a;border-radius:4px 9px 8px 4px;box-shadow:inset 6px 0 9px #0005,18px 24px 40px #0009}
+#flight-book:before{content:"✦";position:absolute;inset:0;display:grid;place-items:center;color:#e8d6ad;font:35px "Playfair Display"}
+#flight-book:after{content:"";position:absolute;left:7px;top:0;bottom:0;width:8px;background:linear-gradient(90deg,#17271f,#b18b58,#253b30)}
+#flight-fog{position:fixed;z-index:99;left:50%;top:50%;width:260px;height:200px;pointer-events:none;opacity:0;
+  background:radial-gradient(ellipse,#d6dfd0a8 0%,#aab9aa55 28%,#aab9aa00 70%);filter:blur(18px)}
+body.book-arriving #flight-book{animation:bookFlight 1.35s cubic-bezier(.18,.72,.2,1) both}
+body.book-arriving #flight-fog{animation:fogTrail 1.4s ease-out both}
+@keyframes bookFlight{0%{opacity:0;transform:translate(-50%,100px) rotateY(-48deg) rotateX(28deg) scale(.3)}
+  18%{opacity:1}65%{opacity:1;transform:translate(-50%,-80px) rotateY(24deg) rotateX(-8deg) scale(1.18)}
+  100%{opacity:0;transform:translate(-50%,-180px) rotateY(0) rotateX(0) scale(.75)}}
+@keyframes fogTrail{0%{opacity:0;transform:translate(-50%,80px) scale(.25)}
+  30%{opacity:.8}100%{opacity:0;transform:translate(-50%,-120px) scale(1.8)}}
+@media(max-width:600px){.library-section{padding:16px 12px}.library-heading{align-items:start;flex-direction:column}.shelf{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}.shelf-book{min-height:160px}}
+
+
+.shelf-book.has-cover{padding:0;overflow:hidden;background:#18231d}
+.shelf-book .cover-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;
+  border-radius:4px 8px 5px 4px;box-shadow:inset 8px 0 12px #0005}
+.shelf-book.has-cover:before{z-index:1;inset:5px;border-color:#e8d9b766;pointer-events:none}
+.shelf-book.has-cover:after{z-index:1;opacity:.55}
+.shelf-book.has-cover strong{z-index:2;width:100%;max-width:none;margin-top:auto;padding:24px 9px 8px;
+  background:linear-gradient(transparent,#10130fe8);text-shadow:0 1px 5px #000}
+.shelf-book.has-cover small{z-index:2;margin:0;padding:0 8px 12px;background:#10130fe8;width:100%;text-align:center}
+
+</style>
+</head>
+<body>
+<div class="ambient-orb one"></div><div class="ambient-orb two"></div><div class="ambient-orb three"></div>
+<div class="upload-scene" id="upload-scene" aria-live="polite" aria-hidden="true">
+  <div class="upload-card">
+    <div class="book-loader"><div class="loader-book"><div class="loader-spine"></div><div class="loader-pages"></div><div class="loader-cover"></div></div></div>
+    <div class="upload-title">Preparing your reading space</div>
+    <p class="upload-subtitle">Your book is settling in. Take a breath while we carefully prepare each page.</p>
+    <div class="upload-track"><div class="upload-track-fill" id="upload-track-fill"></div></div>
+    <div class="upload-percent" id="upload-percent">0%</div>
+    <div class="upload-stage" id="upload-stage">Opening your book…</div>
+  </div>
+</div>
+<header>
+  <div class="brand">Atelier<span>.</span></div>
+  <div class="header-right"><span>✦</span> Your reading room <a href="admin.html" rel="noopener noreferrer">Admin ↗</a> <a href="https://in.linkedin.com/in/ankush-nandal" target="_blank" rel="noopener noreferrer" aria-label="Visit Ankush Nandal on LinkedIn">LinkedIn ↗</a></div>
+</header>
+<main>
+  <section class="intro">
+    <div class="eyebrow">A quieter way to read</div>
+    <h1>Turn the page. Find your world.</h1>
+    <p>Bring your favourite books to life, one page at a time.</p>
+  </section>
+
+  <div class="link-adder" aria-label="Add a PDF from a web link">
+    <input id="pdf-url" type="url" placeholder="Paste a direct PDF link (https://…)" aria-label="PDF URL">
+    <button class="primary" id="add-url">＋ Add PDF link</button>
+    <div class="link-note">Use a direct, publicly accessible PDF URL. The host must allow browser access (CORS).</div>
+  </div>
+  <div class="toolbar">
+    <label class="upload-label primary">＋ Add your PDF<input id="file-input" type="file" accept="application/pdf"></label>
+    <button id="prev-top" disabled>← Previous</button>
+    <button id="next-top" disabled>Next →</button>
+    <button id="fullscreen">⛶ Fullscreen</button>
+  </div>
+
+  <section class="library-section" aria-label="Your book library">
+    <div class="library-heading"><div><h2>Your Library</h2><p>Browse books published to the shared Atelier library. Your personal PDFs remain available in this browser.</p></div><div class="library-count" id="library-count">0 BOOKS</div></div>
+    <div class="shelf" id="book-shelf"><div class="shelf-empty">Your shelf is waiting. Add a PDF file or a PDF link to begin.</div></div>
+  </section>
+
+  <section class="reader-shell" id="reader-shell">
+    <div id="book-wrap">
+      <div class="empty-state" id="empty-state">
+        <div class="book-icon"></div>
+        <h2>Your next chapter awaits.</h2>
+        <p>Add a PDF and Atelier will automatically use its first page as the cover on your library shelf. Your book will open here with realistic page-turning.</p>
+        <label class="upload-label primary">Choose a book<input id="empty-file" type="file" accept="application/pdf"></label>
+      </div>
+      <div id="book" hidden></div>
+    </div>
+  </section>
+
+  <div class="status" id="status" aria-live="polite">No book opened yet</div>
+  <div class="progress-area"><span>READING PROGRESS</span><div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div><span id="progress-text">0%</span></div>
+  <div class="footer-controls">
+    <button id="prev-bottom" disabled aria-label="Previous page">←</button>
+    <div class="page-count" id="page-count">Page — of —</div>
+    <button id="next-bottom" disabled aria-label="Next page">→</button>
+  </div>
+  <div class="hint">Tip: Use the arrow keys or click the page corners to turn pages.</div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js"></script>
+<div id="flight-fog" aria-hidden="true"></div><div id="flight-book" aria-hidden="true"></div>
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+const fileInput = document.getElementById("file-input");
+const emptyFile = document.getElementById("empty-file");
+const bookEl = document.getElementById("book");
+const emptyState = document.getElementById("empty-state");
+const statusEl = document.getElementById("status");
+const pageCountEl = document.getElementById("page-count");
+const progressFill = document.getElementById("progress-fill");
+const progressText = document.getElementById("progress-text");
+const shell = document.getElementById("reader-shell");
+let pageFlip = null;
+let currentPdfName = "";
+
+function setControls(enabled) {
+  ["prev-top","next-top","prev-bottom","next-bottom"].forEach(id => {
+    document.getElementById(id).disabled = !enabled;
+  });
+}
+function updateReaderUI(index) {
+  if (!pageFlip) return;
+  const total = pageFlip.getPageCount();
+  const current = Math.min(index + 1, total);
+  pageCountEl.textContent = `Page ${current} of ${total}`;
+  const percent = total ? Math.round(current / total * 100) : 0;
+  progressFill.style.width = percent + "%";
+  progressText.textContent = percent + "%";
+  document.getElementById("prev-top").disabled = index <= 0;
+  document.getElementById("prev-bottom").disabled = index <= 0;
+  document.getElementById("next-top").disabled = index >= total - 1;
+  document.getElementById("next-bottom").disabled = index >= total - 1;
+}
+function showUploadScene() {
+  const scene = document.getElementById("upload-scene");
+  scene.classList.add("visible");
+  scene.setAttribute("aria-hidden", "false");
+  setUploadProgress(2, "Opening your book…");
+}
+function hideUploadScene() {
+  const scene = document.getElementById("upload-scene");
+  scene.classList.remove("visible");
+  scene.setAttribute("aria-hidden", "true");
+}
+function setUploadProgress(percent, label) {
+  document.getElementById("upload-track-fill").style.width = percent + "%";
+  document.getElementById("upload-percent").textContent = Math.round(percent) + "%";
+  document.getElementById("upload-stage").textContent = label;
+}
+
+const DB_NAME = "atelier-book-library";
+const DB_STORE = "pdf-files";
+const META_KEY = "atelier-library-meta-v1";
+const PROGRESS_KEY = "atelier-reading-progress-v1";
+let libraryBooks = [];
+let activeBookId = null;
+
+function readMeta() {
+  try { return JSON.parse(localStorage.getItem(META_KEY) || "[]"); }
+  catch (_) { return []; }
+}
+function saveMeta() {
+  try { localStorage.setItem(META_KEY, JSON.stringify(libraryBooks)); }
+  catch (_) { statusEl.textContent = "Browser storage is full. Remove a book and try again."; }
+}
+function readProgress() {
+  try { return JSON.parse(localStorage.getItem(PROGRESS_KEY) || "{}"); }
+  catch (_) { return {}; }
+}
+function saveProgress(id, page) {
+  if (!id) return;
+  const progress = readProgress();
+  progress[id] = page;
+  try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress)); } catch (_) {}
+}
+function openLibraryDB() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(DB_NAME, 1);
+    request.onupgradeneeded = () => {
+      if (!request.result.objectStoreNames.contains(DB_STORE))
+        request.result.createObjectStore(DB_STORE, {keyPath:"id"});
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+async function storePdf(id, file, cover = null) {
+  const db = await openLibraryDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(DB_STORE, "readwrite");
+    tx.objectStore(DB_STORE).put({id, file, cover});
+    tx.oncomplete = () => { db.close(); resolve(); };
+    tx.onerror = () => { db.close(); reject(tx.error); };
+  });
+}
+async function getStoredPdf(id) {
+  const db = await openLibraryDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(DB_STORE, "readonly");
+    const request = tx.objectStore(DB_STORE).get(id);
+    request.onsuccess = () => { db.close(); resolve(request.result?.file || null); };
+    request.onerror = () => { db.close(); reject(request.error); };
+  });
+}
+
+async function getStoredRecord(id) {
+  const db = await openLibraryDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(DB_STORE, "readonly");
+    const request = tx.objectStore(DB_STORE).get(id);
+    request.onsuccess = () => { db.close(); resolve(request.result || null); };
+    request.onerror = () => { db.close(); reject(request.error); };
+  });
+}
+async function saveBookCover(id, cover) {
+  const db = await openLibraryDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(DB_STORE, "readwrite");
+    const store = tx.objectStore(DB_STORE);
+    const request = store.get(id);
+    request.onsuccess = () => {
+      const record = request.result || {id, file:null};
+      record.cover = cover;
+      store.put(record);
+    };
+    tx.oncomplete = () => { db.close(); resolve(); };
+    tx.onerror = () => { db.close(); reject(tx.error); };
+  });
+}
+async function generateAndSavePdfCover(pdf, book) {
+  // Render the first PDF page locally and save it as the shelf thumbnail.
+  try {
+    const existing = await getStoredRecord(book.id);
+    if (existing?.cover) return;
+    const firstPage = await pdf.getPage(1);
+    const baseViewport = firstPage.getViewport({scale:1});
+    const scale = Math.min(420 / baseViewport.width, 560 / baseViewport.height, 1.25);
+    const viewport = firstPage.getViewport({scale});
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d", {alpha:false});
+    canvas.width = Math.max(1, Math.floor(viewport.width));
+    canvas.height = Math.max(1, Math.floor(viewport.height));
+    await firstPage.render({canvasContext:context, viewport}).promise;
+    const coverBlob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.88));
+    canvas.width = 0; canvas.height = 0;
+    if (coverBlob) await saveBookCover(book.id, coverBlob);
+  } catch (error) {
+    // Cover generation is optional and must not prevent the PDF opening.
+    console.warn("Automatic PDF cover extraction failed:", error);
+  }
+}
+
+async function deleteStoredPdf(id) {
+  const db = await openLibraryDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(DB_STORE, "readwrite");
+    tx.objectStore(DB_STORE).delete(id);
+    tx.oncomplete = () => { db.close(); resolve(); };
+    tx.onerror = () => { db.close(); reject(tx.error); };
+  });
+}
+function makeId() {
+  return "book-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2,8);
+}
+
+function renderLibrary() {
+  const shelf = document.getElementById("book-shelf");
+  document.getElementById("library-count").textContent = `${libraryBooks.length} BOOK${libraryBooks.length === 1 ? "" : "S"}`;
+  shelf.innerHTML = "";
+  if (!libraryBooks.length) {
+    shelf.innerHTML = '<div class="shelf-empty">Your shelf is waiting. Add a PDF file or a PDF link to begin.</div>';
+    return;
+  }
+  const progress = readProgress();
+  libraryBooks.forEach(book => {
+    const card = document.createElement("div");
+    card.className = "shelf-book";
+    card.setAttribute("role", "button");
+    card.setAttribute("tabindex", "0");
+    card.setAttribute("aria-label", `Open ${book.name}`);
+    const mark = document.createElement("span"); mark.className = "book-mark"; mark.textContent = "✧";
+    const title = document.createElement("strong"); title.textContent = book.name;
+    const detail = document.createElement("small");
+    const savedPage = progress[book.id] || 0;
+    detail.textContent = savedPage > 0 ? `Continue · page ${savedPage + 1}` : (book.kind === "url" ? "PDF LINK" : "PDF BOOK");
+
+
+    const remove = document.createElement("button");
+    remove.className = "remove-book"; remove.type = "button"; remove.textContent = "×";
+    remove.title = "Remove from library";
+    remove.addEventListener("click", async event => {
+      event.stopPropagation();
+      if (!confirm(`Remove “${book.name}” from your library?`)) return;
+      await deleteStoredPdf(book.id).catch(()=>{});
+      libraryBooks = libraryBooks.filter(item => item.id !== book.id);
+      const p = readProgress(); delete p[book.id];
+      try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(p)); } catch (_) {}
+      saveMeta(); renderLibrary();
+      if (activeBookId === book.id) {
+        activeBookId = null;
+        if (pageFlip) { pageFlip.destroy(); pageFlip = null; }
+        bookEl.innerHTML = ""; bookEl.hidden = true; emptyState.hidden = false;
+        setControls(false); pageCountEl.textContent = "Page — of —";
+      }
+    });
+    card.append(mark, title, detail, remove);
+    const open = () => openLibraryBook(book, true);
+    card.addEventListener("click", open);
+    card.addEventListener("keydown", event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); open(); } });
+    shelf.appendChild(card);
+
+    // Shared books use their centrally stored cover; personal books use IndexedDB covers.
+    if (book.coverUrl) {
+      const image = document.createElement("img");
+      image.className = "cover-art"; image.alt = `${book.name} front cover`;
+      image.src = book.coverUrl; card.classList.add("has-cover"); card.insertBefore(image, card.firstChild);
+    } else {
+      getStoredRecord(book.id).then(record => {
+        if (!record?.cover || !card.isConnected) return;
+        const image = document.createElement("img"); image.className = "cover-art";
+        image.alt = `${book.name} front cover`; image.src = URL.createObjectURL(record.cover);
+        image.onload = () => URL.revokeObjectURL(image.src);
+        card.classList.add("has-cover"); card.insertBefore(image, card.firstChild);
+      }).catch(() => {});
+    }
+    if (book.shared) remove.hidden = true;
+  });
+}
+function playBookArrival() {
+  document.body.classList.remove("book-arriving");
+  void document.body.offsetWidth;
+  document.body.classList.add("book-arriving");
+  setTimeout(() => document.body.classList.remove("book-arriving"), 1500);
+}
+async function openLibraryBook(book, animate = false) {
+  try {
+    let source;
+    if (book.kind === "file") {
+      source = await getStoredPdf(book.id);
+      if (!source) throw new Error("This PDF is no longer available in browser storage. Please add it again.");
+    } else {
+      source = book.url;
+    }
+    await loadPdfSource(source, book, animate);
+  } catch (err) {
+    console.error(err);
+    statusEl.textContent = err.message || "Couldn't open this PDF. Check the link and try again.";
+  }
+}
+async function loadPdfSource(source, book, animate = false) {
+  if (!source) return;
+  if (pageFlip) { pageFlip.destroy(); pageFlip = null; }
+  bookEl.innerHTML = "";
+  bookEl.hidden = true;
+  emptyState.hidden = false;
+  setControls(false);
+  showUploadScene();
+  statusEl.textContent = `Preparing ${book.name}…`;
+  try {
+    setUploadProgress(3, "Connecting to the PDF host…");
+    let pdfBytes;
+    if (source instanceof Blob) {
+      pdfBytes = new Uint8Array(await source.arrayBuffer());
+    } else {
+      // Download explicitly so the reader can show real network progress and
+      // report common URL/CORS/HTML-response problems instead of freezing at 5%.
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 120000);
+      let response;
+      try {
+        response = await fetch(source, {mode:"cors", credentials:"omit", signal:controller.signal});
+      } catch (fetchError) {
+        if (fetchError.name === "AbortError") throw new Error("The PDF download timed out. Try a faster or more direct PDF link.");
+        throw new Error("Chrome could not access this PDF link. The website may block cross-origin requests (CORS), or the URL may not be a direct PDF link. Try uploading the PDF file instead.");
+      } finally {
+        clearTimeout(timeoutId);
+      }
+      if (!response.ok) throw new Error(`The PDF host returned HTTP ${response.status}. Check the link or its sharing permissions.`);
+      const contentType = (response.headers.get("content-type") || "").toLowerCase();
+      const total = Number(response.headers.get("content-length") || 0);
+      if (response.body && response.body.getReader) {
+        const reader = response.body.getReader();
+        const chunks = [];
+        let received = 0;
+        while (true) {
+          const {done, value} = await reader.read();
+          if (done) break;
+          chunks.push(value);
+          received += value.length;
+          const pct = total > 0 ? Math.min(11, 4 + Math.round(received / total * 7)) : 7;
+          const sizeText = `${(received / 1048576).toFixed(1)} MB` + (total ? ` / ${(total / 1048576).toFixed(1)} MB` : "");
+          setUploadProgress(pct, `Downloading PDF… ${sizeText}`);
+        }
+        pdfBytes = new Uint8Array(received);
+        let offset = 0;
+        for (const chunk of chunks) { pdfBytes.set(chunk, offset); offset += chunk.length; }
+      } else {
+        setUploadProgress(7, "Downloading PDF…");
+        pdfBytes = new Uint8Array(await response.arrayBuffer());
+      }
+      if (pdfBytes.length < 5 || new TextDecoder().decode(pdfBytes.slice(0, 5)) !== "%PDF-") {
+        const looksHtml = contentType.includes("text/html") || new TextDecoder().decode(pdfBytes.slice(0, 100)).toLowerCase().includes("<html");
+        throw new Error(looksHtml
+          ? "This link opened a webpage, not the PDF file. Use the PDF's direct download link (not a Google Drive/Dropbox preview page)."
+          : "The URL did not return a valid PDF file. Check that it is a direct PDF download link.");
+      }
+    }
+    setUploadProgress(12, "PDF downloaded. Preparing pages…");
+    const pdf = await pdfjsLib.getDocument({data:pdfBytes}).promise;
+     await generateAndSavePdfCover(pdf, book);
+    currentPdfName = book.name;
+    activeBookId = book.id;
+    const pageElements = [];
+    const savedPage = Math.max(0, Math.min((readProgress()[book.id] || 0), pdf.numPages - 1));
+
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const pdfPage = await pdf.getPage(i);
+      const base = pdfPage.getViewport({scale: 1});
+      const scale = Math.min(520 / base.width, 700 / base.height);
+      const viewport = pdfPage.getViewport({scale});
+      const canvas = document.createElement("canvas");
+      const context = canvas.getContext("2d", {alpha:false});
+      canvas.width = Math.floor(viewport.width * 1.5);
+      canvas.height = Math.floor(viewport.height * 1.5);
+      await pdfPage.render({canvasContext:context, viewport:pdfPage.getViewport({scale:scale * 1.5})}).promise;
+      const page = document.createElement("div"); page.className = "page";
+      const inner = document.createElement("div"); inner.className = "page-inner";
+      canvas.style.width = "100%"; canvas.style.height = "calc(100% - 26px)"; canvas.style.objectFit = "contain";
+      inner.appendChild(canvas);
+      const number = document.createElement("div"); number.className = "page-number"; number.textContent = String(i);
+      inner.appendChild(number); page.appendChild(inner); bookEl.appendChild(page); pageElements.push(page);
+      setUploadProgress(12 + Math.round((i / pdf.numPages) * 76), `Rendering page ${i} of ${pdf.numPages}…`);
+      statusEl.textContent = `Preparing pages… ${i} / ${pdf.numPages}`;
+    }
+    setUploadProgress(92, "Binding your book…");
+    emptyState.hidden = true; bookEl.hidden = false;
+    const width = Math.min(480, Math.max(300, Math.floor((shell.clientWidth - 70) / 2)));
+    const height = Math.round(width * 1.36);
+    pageFlip = new St.PageFlip(bookEl, {
+      width, height, size:"stretch", minWidth:280, maxWidth:520, minHeight:380, maxHeight:760,
+      showCover:true, usePortrait:true, drawShadow:true, maxShadowOpacity:.58,
+      flippingTime:1150, useMouseEvents:true, mobileScrollSupport:false, swipeDistance:30,
+      showPageCorners:true, startPage:savedPage, autoSize:true, clickEventForward:true
+    });
+    pageFlip.loadFromHTML(pageElements);
+    pageFlip.on("flip", e => { updateReaderUI(e.data); saveProgress(book.id, e.data); });
+    pageFlip.on("init", e => updateReaderUI(e.data));
+    setControls(true); updateReaderUI(savedPage);
+    setUploadProgress(100, savedPage ? `Welcome back. Resuming at page ${savedPage + 1}.` : "Your book is ready. Enjoy reading.");
+    statusEl.textContent = savedPage ? `Resumed: ${currentPdfName} · page ${savedPage + 1}` : `Now reading: ${currentPdfName}`;
+    await new Promise(resolve => setTimeout(resolve, 500));
+    hideUploadScene();
+    if (animate) playBookArrival();
+    renderLibrary();
+  } catch (err) {
+    console.error(err); hideUploadScene();
+    statusEl.textContent = err?.message || "Couldn't open this PDF. Check that it is a valid, accessible PDF.";
+    setControls(false);
+  }
+}
+async function openPdf(file) {
+  if (!file) return;
+  if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
+    statusEl.textContent = "Please choose a PDF file."; return;
+  }
+  const id = makeId();
+  const book = {id, name:file.name.replace(/\.pdf$/i,""), kind:"file", addedAt:Date.now()};
+  try {
+    statusEl.textContent = "Saving your book to this browser…";
+    await storePdf(id, file);
+    libraryBooks.unshift(book); saveMeta(); renderLibrary();
+    await openLibraryBook(book, true);
+  } catch (err) {
+    console.error(err);
+    statusEl.textContent = "Could not save this PDF in browser storage. Try a smaller file or check available storage.";
+  }
+}
+async function addPdfUrl() {
+  const input = document.getElementById("pdf-url");
+  const url = input.value.trim();
+  if (!url) { statusEl.textContent = "Paste a direct PDF URL first."; return; }
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") throw new Error();
+  } catch (_) { statusEl.textContent = "Enter a valid http or https PDF URL."; return; }
+  const tail = decodeURIComponent(url.split("?")[0].split("/").pop() || "Online book");
+  const name = tail.replace(/\.pdf$/i,"").replace(/[-_]/g," ").trim() || "Online book";
+  const book = {id:makeId(), name, kind:"url", url, addedAt:Date.now()};
+  await storePdf(book.id, null, null);
+  libraryBooks.unshift(book); saveMeta(); renderLibrary(); input.value = "";
+  await openLibraryBook(book, true);
+}
+document.getElementById("add-url").addEventListener("click", addPdfUrl);
+document.getElementById("pdf-url").addEventListener("keydown", e => { if (e.key === "Enter") addPdfUrl(); });
+libraryBooks = readMeta();
+renderLibrary();
+window.addEventListener("atelier:shared-books", event => {
+  const shared = event.detail || [];
+  const personal = libraryBooks.filter(book => !book.shared);
+  libraryBooks = [...shared, ...personal];
+  saveMeta(); renderLibrary();
+});
+
+fileInput.addEventListener("change", e => openPdf(e.target.files[0]));
+emptyFile.addEventListener("change", e => openPdf(e.target.files[0]));
+document.getElementById("prev-top").onclick = () => pageFlip?.flipPrev();
+document.getElementById("prev-bottom").onclick = () => pageFlip?.flipPrev();
+document.getElementById("next-top").onclick = () => pageFlip?.flipNext();
+document.getElementById("next-bottom").onclick = () => pageFlip?.flipNext();
+document.getElementById("fullscreen").onclick = async () => {
+  try {
+    if (!document.fullscreenElement) await shell.requestFullscreen();
+    else await document.exitFullscreen();
+  } catch(e) { statusEl.textContent = "Fullscreen isn't available in this browser."; }
+};
+document.addEventListener("keydown", e => {
+  if (!pageFlip || e.target.tagName === "INPUT") return;
+  if (e.key === "ArrowRight") pageFlip.flipNext();
+  if (e.key === "ArrowLeft") pageFlip.flipPrev();
+});
+window.addEventListener("beforeunload", () => {
+  if (pageFlip && activeBookId) saveProgress(activeBookId, pageFlip.getCurrentPageIndex());
+});
+shell.addEventListener("dragover", e => { e.preventDefault(); shell.classList.add("drag-active"); });
+shell.addEventListener("dragleave", () => shell.classList.remove("drag-active"));
+shell.addEventListener("drop", e => {
+  e.preventDefault(); shell.classList.remove("drag-active");
+  const file = [...e.dataTransfer.files].find(f => f.name.toLowerCase().endsWith(".pdf"));
+  if (file) openPdf(file);
+  else statusEl.textContent = "Drop a PDF file to open it.";
+});
+</script>
+
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
+const status = document.getElementById("status");
+if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY || SUPABASE_URL.includes("YOUR_") || SUPABASE_PUBLISHABLE_KEY.includes("YOUR_")) {
+  console.warn("Atelier shared library is not configured yet. Add Supabase credentials to supabase-config.js.");
+} else {
+  const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  async function loadSharedBooks() {
+    try {
+      const { data, error } = await supabase.from("books").select("id,title,author,description,category,file_path,cover_path,published,created_at").eq("published", true).order("created_at", { ascending: false });
+      if (error) throw error;
+      const shared = (data || []).map(row => {
+        const { data: pdf } = supabase.storage.from("books").getPublicUrl(row.file_path);
+        const cover = row.cover_path ? supabase.storage.from("books").getPublicUrl(row.cover_path).data.publicUrl : null;
+        return { id: row.id, name: row.title, kind: "url", url: pdf.publicUrl, addedAt: new Date(row.created_at).getTime(), shared: true, coverUrl: cover, author: row.author };
+      });
+      const personal = (JSON.parse(localStorage.getItem("atelier-library-meta-v1") || "[]")).filter(b => !b.shared);
+      window.__atelierSharedBooks = shared;
+      // Keep personal items and shared catalogue together in the existing 3D shelf.
+      const merged = [...shared, ...personal];
+      localStorage.setItem("atelier-library-meta-v1", JSON.stringify(merged));
+      // Existing classic script exposes its library array only lexically, so refresh via a small event hook.
+      window.dispatchEvent(new CustomEvent("atelier:shared-books", { detail: shared }));
+    } catch (err) {
+      console.error("Could not load Atelier shared library:", err);
+      status.textContent = "Shared library could not be loaded. Check Supabase configuration and database policies.";
+    }
+  }
+  window.addEventListener("atelier:shared-books", () => {});
+  await loadSharedBooks();
+}
+</script>
+
+</body>
+</html>
