@@ -602,9 +602,16 @@ async function loadPdfSource(source, book, animate = false) {
     const savedPage = Math.max(0, Math.min((readProgress()[book.id] || 0), pdf.numPages - 1));
 
     const isPhone = window.matchMedia("(max-width: 650px)").matches;
+    // Match the PDF bitmap to the actual PageFlip page dimensions. Avoid huge,
+    // fixed-size canvases that waste CPU on desktop and are rescaled on phones.
+    const availableWidth = Math.max(280, Math.min(520, shell.clientWidth - (isPhone ? 26 : 70)));
+    const width = Math.floor(availableWidth);
+    const height = Math.floor(Math.min(isPhone ? 620 : 760, width * 1.38));
     const renderedPages = new Set();
     const renderingPages = new Map();
     const pageCanvases = [];
+    const prefetchQueue = [];
+    let prefetchRunning = false;
     // Build lightweight page shells immediately; render only the pages the reader is near.
     for (let i = 1; i <= pdf.numPages; i++) {
       const page = document.createElement("div"); page.className = "page";
@@ -612,7 +619,7 @@ async function loadPdfSource(source, book, animate = false) {
       inner.style.position = "relative";
       const canvas = document.createElement("canvas");
       canvas.setAttribute("aria-label", `Page ${i}`);
-      canvas.style.width = "100%"; canvas.style.height = "calc(100% - 26px)"; canvas.style.objectFit = "contain";
+      canvas.style.width = "100%"; canvas.style.height = "auto"; canvas.style.objectFit = "contain";
       const number = document.createElement("div"); number.className = "page-number"; number.textContent = String(i);
       inner.append(canvas, number); page.appendChild(inner); bookEl.appendChild(page);
       pageElements.push(page); pageCanvases.push(canvas);
@@ -623,16 +630,19 @@ async function loadPdfSource(source, book, animate = false) {
       const task = (async () => {
         const pdfPage = await pdf.getPage(pageIndex + 1);
         const base = pdfPage.getViewport({scale:1});
-        // Render at a substantially higher backing resolution than the CSS size.
-        // This prevents PDF text from being enlarged from a small bitmap on phones.
-        const targetWidth = isPhone ? 760 : 1000;
-        const targetHeight = isPhone ? 1180 : 1500;
-        const scale = Math.min(targetWidth / base.width, targetHeight / base.height);
-        const devicePixelRatio = window.devicePixelRatio || 1;
-        const outputScale = Math.min(Math.max(devicePixelRatio, isPhone ? 1.8 : 1.5), 2.25);
-        const viewport = pdfPage.getViewport({scale:scale * outputScale});
+        // Render at the displayed page size multiplied by a sensible DPR.
+        // DPR 2 is crisp on high-density phones; desktop is capped to protect
+        // page-turn smoothness. A pixel budget prevents oversized canvases.
+        const fitScale = Math.min(width / base.width, (height - 34) / base.height);
+        const dpr = window.devicePixelRatio || 1;
+        let outputScale = Math.min(dpr, isPhone ? 2 : 1.5);
+        const cssViewport = pdfPage.getViewport({scale:fitScale});
+        const maxPixels = isPhone ? 3600000 : 4200000;
+        outputScale = Math.min(outputScale, Math.sqrt(maxPixels / (cssViewport.width * cssViewport.height)));
+        outputScale = Math.max(1, outputScale);
+        const viewport = pdfPage.getViewport({scale:fitScale * outputScale});
         const canvas = pageCanvases[pageIndex];
-        const context = canvas.getContext("2d", {alpha:false, desynchronized:true});
+        const context = canvas.getContext("2d", {alpha:false});
         canvas.width = Math.ceil(viewport.width);
         canvas.height = Math.ceil(viewport.height);
         await pdfPage.render({canvasContext:context, viewport}).promise;
@@ -642,24 +652,31 @@ async function loadPdfSource(source, book, animate = false) {
       renderingPages.set(pageIndex, task);
       return task;
     }
-    async function renderNearPage(center) {
-      const nearby = [center, center + 1, center - 1, center + 2, center - 2];
-      for (const pageIndex of nearby) {
-        if (pageIndex >= 0 && pageIndex < pdf.numPages && !renderedPages.has(pageIndex)) {
-          await renderOnePage(pageIndex);
-        }
-      }
+    function scheduleNearbyPages(center) {
+      // Queue nearby pages at low priority. Never render a whole spread in the
+      // page-flip event handler, where it would compete with the animation.
+      [center + 1, center - 1, center + 2, center - 2].forEach(index => {
+        if (index >= 0 && index < pdf.numPages && !renderedPages.has(index) && !prefetchQueue.includes(index)) prefetchQueue.push(index);
+      });
+      if (prefetchRunning) return;
+      prefetchRunning = true;
+      const pump = async () => {
+        const next = prefetchQueue.shift();
+        if (next === undefined) { prefetchRunning = false; return; }
+        try { await renderOnePage(next); }
+        catch (err) { console.warn("Background page render failed", err); }
+        // Yield between pages so touch, scrolling and page-turn animations stay responsive.
+        setTimeout(pump, 90);
+      };
+      setTimeout(pump, 120);
     }
-    // Render the opening spread first, rather than waiting for every page in a long book.
-    await renderNearPage(savedPage);
+    // Only the page being opened is rendered before the reader appears.
+    await renderOnePage(savedPage);
     setUploadProgress(88, `Opening page ${savedPage + 1}…`);
     statusEl.textContent = `Opening ${book.name}…`;
     setUploadProgress(92, "Binding your book…");
     emptyState.hidden = true; bookEl.hidden = false;
     // PageFlip width is the width of one page in portrait mode.
-    const availableWidth = Math.max(280, Math.min(520, shell.clientWidth - (isPhone ? 26 : 70)));
-    const width = Math.floor(availableWidth);
-    const height = Math.floor(Math.min(isPhone ? 620 : 760, width * 1.38));
     pageFlip = new St.PageFlip(bookEl, {
       width, height, size:"stretch", minWidth:260, maxWidth:520, minHeight:350, maxHeight:760,
       showCover:true, usePortrait:true, drawShadow:!isPhone, maxShadowOpacity:isPhone ? .18 : .38,
@@ -669,11 +686,12 @@ async function loadPdfSource(source, book, animate = false) {
     pageFlip.loadFromHTML(pageElements);
     pageFlip.on("flip", e => {
       updateReaderUI(e.data); saveProgress(book.id, e.data);
-      // Render upcoming pages in the background so page turns stay responsive.
-      renderNearPage(e.data).catch(err => console.warn("Background page render failed", err));
+      // Render upcoming pages in a throttled background queue.
+      scheduleNearbyPages(e.data);
     });
     pageFlip.on("init", e => updateReaderUI(e.data));
     setControls(true); updateReaderUI(savedPage);
+    scheduleNearbyPages(savedPage);
     setUploadProgress(100, savedPage ? `Welcome back. Resuming at page ${savedPage + 1}.` : "Your book is ready. Enjoy reading.");
     statusEl.textContent = savedPage ? `Resumed: ${currentPdfName} · page ${savedPage + 1}` : `Now reading: ${currentPdfName}`;
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
