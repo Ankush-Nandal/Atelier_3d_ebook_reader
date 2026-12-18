@@ -48,21 +48,21 @@ perspective:1800px}
 background:#0009;filter:blur(22px);transform:rotateX(72deg);pointer-events:none}
 .reader-shell:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,#ffffff08,transparent 62%);pointer-events:none}
 #book-wrap{position:relative;z-index:1;width:min(100%,1000px);display:flex;justify-content:center;align-items:center;min-height:420px}
-#book{margin:auto!important;transform-style:preserve-3d;filter:drop-shadow(0 18px 16px #0007);animation:bookArrive .65s ease-out both;will-change:transform}
+#book{margin:auto!important;transform-style:preserve-3d;filter:drop-shadow(0 12px 12px #0006);animation:bookArrive .5s ease-out both;will-change:transform}
 @keyframes bookArrive{0%{opacity:0;transform:translateY(28px) rotateX(8deg) scale(.94)}100%{opacity:1;transform:translateY(0) rotateX(0) scale(1)}}
 .stf__parent{perspective:1800px!important}
 .stf__block{transform-style:preserve-3d!important}
 .stf__item{transform-style:preserve-3d!important;backface-visibility:hidden}
-.stf__item.--flipping{filter:drop-shadow(0 18px 14px #0007)}
+.stf__item.--flipping{filter:drop-shadow(0 10px 10px #0005)}
 .page{background:linear-gradient(110deg,#e9dfce,#fbf5e9 16%,#eee5d5 100%);color:#28251f;overflow:hidden;position:relative;
 box-shadow:inset 0 0 0 1px #a58b6333,inset 5px 0 12px #8b76531c}
 .page:after{content:"";position:absolute;inset:0;pointer-events:none;
 background:linear-gradient(90deg,#58462a18,transparent 10%,transparent 88%,#58462a12),
 radial-gradient(ellipse at 50% 0%,#fff7,transparent 35%)}
-.page-inner{height:100%;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;
+.page-inner{height:100%;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;
 background:linear-gradient(110deg,#f7f1e5 0%,#f2eadc 48%,#eae0cf 100%);position:relative;
 box-shadow:inset 0 0 25px #8b76530d}
-.page canvas{display:block;max-width:100%;max-height:calc(100% - 26px);object-fit:contain;box-shadow:0 1px 4px #5e4e3418;image-rendering:auto}
+.page canvas{display:block;width:auto;max-width:100%;max-height:calc(100% - 24px);height:auto;object-fit:contain;box-shadow:0 1px 3px #5e4e3412;image-rendering:auto}
 .page-number{font:11px "Playfair Display",serif;color:#857a68;margin-top:9px}
 .empty-state{max-width:460px;text-align:center;padding:45px 24px;position:relative;z-index:2}
 .book-icon{width:76px;height:90px;margin:0 auto 22px;position:relative;border-radius:5px 10px 10px 5px;background:linear-gradient(90deg,#745a39 0 9%,#b18c58 10% 100%);box-shadow:8px 10px 18px #0006,inset 3px 0 5px #f4d8a055}
@@ -213,6 +213,29 @@ body.book-arriving #flight-fog{animation:fogTrail 1.4s ease-out both}
   .library-section{margin:18px 0;padding:14px 10px 20px}
 }
 @media(prefers-reduced-motion:reduce){#book{animation:none!important;filter:none!important}}
+
+/* Atelier performance + reading clarity refinement */
+html{scroll-behavior:smooth; -webkit-text-size-adjust:100%; text-size-adjust:100%}
+body{overscroll-behavior-y:contain}
+.reader-shell,#book-wrap,#book,.stf__parent,.stf__item{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#book{transform:translateZ(0);}
+.page canvas{-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
+@media (hover:none), (pointer:coarse){
+  body{background-attachment:scroll}
+  .ambient-orb{display:none!important}
+  header{box-shadow:0 5px 16px #0002}
+  .reader-shell{box-shadow:0 12px 28px #0006,inset 0 1px #fff1;perspective:1200px}
+  #book{filter:drop-shadow(0 7px 8px #0005);will-change:transform}
+  .stf__item.--flipping{filter:none!important}
+  .page-inner{padding:7px}
+  .page canvas{max-width:100%;max-height:calc(100% - 20px);box-shadow:none}
+  .shelf-book{will-change:auto}
+}
+@media (min-width:651px){
+  .reader-shell{contain:layout paint style}
+  .ambient-orb{filter:blur(48px)}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
@@ -604,9 +627,10 @@ async function loadPdfSource(source, book, animate = false) {
     const isPhone = window.matchMedia("(max-width: 650px)").matches;
     // Match the PDF bitmap to the actual PageFlip page dimensions. Avoid huge,
     // fixed-size canvases that waste CPU on desktop and are rescaled on phones.
-    const availableWidth = Math.max(280, Math.min(520, shell.clientWidth - (isPhone ? 26 : 70)));
+    const availableWidth = Math.max(280, Math.min(520, shell.clientWidth - (isPhone ? 20 : 64)));
     const width = Math.floor(availableWidth);
-    const height = Math.floor(Math.min(isPhone ? 620 : 760, width * 1.38));
+    const height = Math.floor(Math.min(isPhone ? 720 : 780, width * 1.42));
+    const pagePadding = isPhone ? 7 : 12;
     const renderedPages = new Set();
     const renderingPages = new Map();
     const pageCanvases = [];
@@ -633,19 +657,26 @@ async function loadPdfSource(source, book, animate = false) {
         // Render at the displayed page size multiplied by a sensible DPR.
         // DPR 2 is crisp on high-density phones; desktop is capped to protect
         // page-turn smoothness. A pixel budget prevents oversized canvases.
-        const fitScale = Math.min(width / base.width, (height - 34) / base.height);
-        const dpr = window.devicePixelRatio || 1;
-        let outputScale = Math.min(dpr, isPhone ? 2 : 1.5);
+        // Fit to the actual inner page area, then rasterize at device density.
+        // Keeping the CSS and bitmap dimensions aligned prevents a second
+        // browser rescale, which can make small PDF text look doubled/soft.
+        const contentWidth = Math.max(220, width - pagePadding * 2);
+        const contentHeight = Math.max(300, height - pagePadding * 2 - 24);
+        const fitScale = Math.min(contentWidth / base.width, contentHeight / base.height);
         const cssViewport = pdfPage.getViewport({scale:fitScale});
-        const maxPixels = isPhone ? 3600000 : 4200000;
-        outputScale = Math.min(outputScale, Math.sqrt(maxPixels / (cssViewport.width * cssViewport.height)));
-        outputScale = Math.max(1, outputScale);
+        const dpr = window.devicePixelRatio || 1;
+        const maxDpr = isPhone ? 2.5 : 2;
+        const maxPixels = isPhone ? 6500000 : 6000000;
+        const outputScale = Math.max(1, Math.min(dpr, maxDpr,
+          Math.sqrt(maxPixels / (cssViewport.width * cssViewport.height))));
         const viewport = pdfPage.getViewport({scale:fitScale * outputScale});
         const canvas = pageCanvases[pageIndex];
-        const context = canvas.getContext("2d", {alpha:false});
+        const context = canvas.getContext("2d", {alpha:false, desynchronized:true});
         canvas.width = Math.ceil(viewport.width);
         canvas.height = Math.ceil(viewport.height);
-        await pdfPage.render({canvasContext:context, viewport}).promise;
+        canvas.style.width = `${cssViewport.width}px`;
+        canvas.style.height = `${cssViewport.height}px`;
+        await pdfPage.render({canvasContext:context, viewport, intent:"display"}).promise;
         renderedPages.add(pageIndex);
         pdfPage.cleanup();
       })().finally(() => renderingPages.delete(pageIndex));
@@ -680,7 +711,7 @@ async function loadPdfSource(source, book, animate = false) {
     pageFlip = new St.PageFlip(bookEl, {
       width, height, size:"stretch", minWidth:260, maxWidth:520, minHeight:350, maxHeight:760,
       showCover:true, usePortrait:true, drawShadow:!isPhone, maxShadowOpacity:isPhone ? .18 : .38,
-      flippingTime:isPhone ? 620 : 850, useMouseEvents:true, mobileScrollSupport:true, swipeDistance:isPhone ? 18 : 30,
+      flippingTime:isPhone ? 480 : 620, useMouseEvents:true, mobileScrollSupport:true, swipeDistance:isPhone ? 18 : 30,
       showPageCorners:!isPhone, startPage:savedPage, autoSize:true, clickEventForward:true
     });
     pageFlip.loadFromHTML(pageElements);
