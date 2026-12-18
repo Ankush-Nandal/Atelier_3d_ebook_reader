@@ -48,7 +48,7 @@ perspective:1800px}
 background:#0009;filter:blur(22px);transform:rotateX(72deg);pointer-events:none}
 .reader-shell:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,#ffffff08,transparent 62%);pointer-events:none}
 #book-wrap{position:relative;z-index:1;width:min(100%,1000px);display:flex;justify-content:center;align-items:center;min-height:420px}
-#book{margin:auto!important;transform-style:preserve-3d;filter:drop-shadow(0 30px 24px #0008);animation:bookArrive .9s cubic-bezier(.2,.8,.2,1) both}
+#book{margin:auto!important;transform-style:preserve-3d;filter:drop-shadow(0 18px 16px #0007);animation:bookArrive .65s ease-out both;will-change:transform}
 @keyframes bookArrive{0%{opacity:0;transform:translateY(28px) rotateX(8deg) scale(.94)}100%{opacity:1;transform:translateY(0) rotateX(0) scale(1)}}
 .stf__parent{perspective:1800px!important}
 .stf__block{transform-style:preserve-3d!important}
@@ -62,7 +62,7 @@ radial-gradient(ellipse at 50% 0%,#fff7,transparent 35%)}
 .page-inner{height:100%;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;
 background:linear-gradient(110deg,#f7f1e5 0%,#f2eadc 48%,#eae0cf 100%);position:relative;
 box-shadow:inset 0 0 25px #8b76530d}
-.page canvas{display:block;max-width:100%;max-height:calc(100% - 26px);object-fit:contain;box-shadow:0 2px 10px #5e4e3420}
+.page canvas{display:block;max-width:100%;max-height:calc(100% - 26px);object-fit:contain;box-shadow:0 1px 4px #5e4e3418;image-rendering:auto}
 .page-number{font:11px "Playfair Display",serif;color:#857a68;margin-top:9px}
 .empty-state{max-width:460px;text-align:center;padding:45px 24px;position:relative;z-index:2}
 .book-icon{width:76px;height:90px;margin:0 auto 22px;position:relative;border-radius:5px 10px 10px 5px;background:linear-gradient(90deg,#745a39 0 9%,#b18c58 10% 100%);box-shadow:8px 10px 18px #0006,inset 3px 0 5px #f4d8a055}
@@ -166,6 +166,53 @@ body.book-arriving #flight-fog{animation:fogTrail 1.4s ease-out both}
   background:linear-gradient(transparent,#10130fe8);text-shadow:0 1px 5px #000}
 .shelf-book.has-cover small{z-index:2;margin:0;padding:0 8px 12px;background:#10130fe8;width:100%;text-align:center}
 
+
+/* Reading comfort and mobile performance */
+.reader-shell{width:100%;min-width:0;contain:layout paint}
+#book-wrap{width:100%;min-width:0;overflow:hidden;touch-action:pan-y}
+#book{max-width:100%;filter:drop-shadow(0 12px 12px #0006)}
+.page-inner{padding:clamp(7px,1.5vw,18px)}
+.page canvas{image-rendering:auto;-webkit-user-select:none;user-select:none}
+.toolbar button,.footer-controls button,.upload-label{min-height:42px;touch-action:manipulation}
+@media(max-width:650px){
+  body{background-attachment:scroll}
+  body:before{position:absolute}
+  .ambient-orb{display:none}
+  body:before{display:none}
+  .reader-shell:before,.reader-shell:after{display:none}
+  .library-section{box-shadow:none}
+  .shelf{perspective:none}
+  .shelf-book{transition:none;transform:none;box-shadow:inset 3px 0 5px #0004,3px 5px 8px #0006}
+  .shelf-book:hover{transform:none;box-shadow:inset 3px 0 5px #0004,3px 5px 8px #0006}
+  header{height:60px;padding:0 14px;backdrop-filter:none}
+  .brand{font-size:22px}
+  .header-right{gap:7px;letter-spacing:.5px}
+  .header-right span{display:none}
+  .header-right a{padding:7px 9px}
+  main{padding:20px 10px 24px}
+  .intro h1{font-size:clamp(25px,7vw,34px)}
+  .intro p{font-size:13px;line-height:1.5}
+  .link-adder{margin-bottom:14px}
+  .link-adder input{flex-basis:100%;min-height:44px}
+  .link-adder button{width:100%;min-height:44px}
+  .toolbar{display:flex;flex-wrap:wrap;justify-content:center}
+  .toolbar button,.toolbar .upload-label{flex:1 1 calc(50% - 8px);text-align:center;justify-content:center}
+  .reader-shell{padding:8px 2px;min-height:0;border-radius:12px;box-shadow:0 14px 35px #0007}
+  #book-wrap{min-height:0;min-height:clamp(350px,112vw,570px)}
+  #book{filter:none;animation:none}
+  .stf__parent{max-width:100%!important;touch-action:pan-y}
+  .stf__item.--flipping{filter:none}
+  .page{box-shadow:inset 0 0 0 1px #a58b6322}
+  .page-inner{padding:6px}
+  .page canvas{max-height:calc(100% - 20px);box-shadow:none}
+  .page-number{font-size:10px;margin-top:5px}
+  .progress-area{gap:8px;margin-top:14px;font-size:10px}
+  .footer-controls{margin-top:12px}
+  .footer-controls button{width:44px;height:44px}
+  .hint{margin-top:12px}
+  .library-section{margin:18px 0;padding:14px 10px 20px}
+}
+@media(prefers-reduced-motion:reduce){#book{animation:none!important;filter:none!important}}
 </style>
 </head>
 <body>
@@ -182,7 +229,7 @@ body.book-arriving #flight-fog{animation:fogTrail 1.4s ease-out both}
 </div>
 <header>
   <div class="brand">Atelier<span>.</span></div>
-  <div class="header-right"><span>✦</span> Your reading room <a href="admin.html" rel="noopener noreferrer">Admin ↗</a> <a href="https://in.linkedin.com/in/ankush-nandal" target="_blank" rel="noopener noreferrer" aria-label="Visit Ankush Nandal on LinkedIn">LinkedIn ↗</a></div>
+  <div class="header-right"><span>✦</span> Your personal reading room <a href="https://in.linkedin.com/in/ankush-nandal" target="_blank" rel="noopener noreferrer" aria-label="Visit Ankush Nandal on LinkedIn">LinkedIn ↗</a></div>
 </header>
 <main>
   <section class="intro">
@@ -204,8 +251,8 @@ body.book-arriving #flight-fog{animation:fogTrail 1.4s ease-out both}
   </div>
 
   <section class="library-section" aria-label="Your book library">
-    <div class="library-heading"><div><h2>Your Library</h2><p>Browse books published to the shared Atelier library. Your personal PDFs remain available in this browser.</p></div><div class="library-count" id="library-count">0 BOOKS</div></div>
-    <div class="shelf" id="book-shelf"><div class="shelf-empty">Your shelf is waiting. Add a PDF file or a PDF link to begin.</div></div>
+    <div class="library-heading"><div><h2>Your Library</h2><p>Explore books published to the shared Atelier library. Your personal PDFs remain on this device.</p></div><div style="display:flex;align-items:center;gap:14px"><a href="admin.html" style="color:var(--gold);font-size:11px;text-decoration:none;letter-spacing:1px">ADMIN ↗</a><div class="library-count" id="library-count">0 BOOKS</div></div></div>
+    <div class="shelf" id="book-shelf"><div class="shelf-empty">The shared library is loading. You can also add personal PDFs below.</div></div>
   </section>
 
   <section class="reader-shell" id="reader-shell">
@@ -227,11 +274,13 @@ body.book-arriving #flight-fog{animation:fogTrail 1.4s ease-out both}
     <div class="page-count" id="page-count">Page — of —</div>
     <button id="next-bottom" disabled aria-label="Next page">→</button>
   </div>
-  <div class="hint">Tip: Use the arrow keys or click the page corners to turn pages.</div>
+  <div class="hint">Tip: Swipe to turn pages on phones, or use the arrow buttons.</div>
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
 <div id="flight-fog" aria-hidden="true"></div><div id="flight-book" aria-hidden="true"></div>
 <script>
 pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
@@ -295,7 +344,7 @@ function readMeta() {
   catch (_) { return []; }
 }
 function saveMeta() {
-  try { localStorage.setItem(META_KEY, JSON.stringify(libraryBooks)); }
+  try { localStorage.setItem(META_KEY, JSON.stringify(libraryBooks.filter(book => book.kind !== "cloud"))); }
   catch (_) { statusEl.textContent = "Browser storage is full. Remove a book and try again."; }
 }
 function readProgress() {
@@ -403,7 +452,7 @@ function renderLibrary() {
   document.getElementById("library-count").textContent = `${libraryBooks.length} BOOK${libraryBooks.length === 1 ? "" : "S"}`;
   shelf.innerHTML = "";
   if (!libraryBooks.length) {
-    shelf.innerHTML = '<div class="shelf-empty">Your shelf is waiting. Add a PDF file or a PDF link to begin.</div>';
+    shelf.innerHTML = '<div class="shelf-empty">The shared library is loading. You can also add personal PDFs below.</div>';
     return;
   }
   const progress = readProgress();
@@ -438,27 +487,28 @@ function renderLibrary() {
         setControls(false); pageCountEl.textContent = "Page — of —";
       }
     });
-    card.append(mark, title, detail, remove);
+    if (book.kind === "cloud") { detail.textContent = "SHARED BOOK"; card.append(mark, title, detail); }
+    else card.append(mark, title, detail, remove);
     const open = () => openLibraryBook(book, true);
     card.addEventListener("click", open);
     card.addEventListener("keydown", event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); open(); } });
     shelf.appendChild(card);
 
-    // Shared books use their centrally stored cover; personal books use IndexedDB covers.
-    if (book.coverUrl) {
+    // Shared covers come from Supabase; personal covers are stored in IndexedDB.
+    if (book.kind === "cloud" && book.coverUrl) {
       const image = document.createElement("img");
       image.className = "cover-art"; image.alt = `${book.name} front cover`;
       image.src = book.coverUrl; card.classList.add("has-cover"); card.insertBefore(image, card.firstChild);
-    } else {
-      getStoredRecord(book.id).then(record => {
-        if (!record?.cover || !card.isConnected) return;
-        const image = document.createElement("img"); image.className = "cover-art";
-        image.alt = `${book.name} front cover`; image.src = URL.createObjectURL(record.cover);
-        image.onload = () => URL.revokeObjectURL(image.src);
-        card.classList.add("has-cover"); card.insertBefore(image, card.firstChild);
-      }).catch(() => {});
-    }
-    if (book.shared) remove.hidden = true;
+    } else if (book.kind !== "cloud") getStoredRecord(book.id).then(record => {
+      if (!record?.cover || !card.isConnected) return;
+      const image = document.createElement("img");
+      image.className = "cover-art";
+      image.alt = `${book.name} front cover`;
+      image.src = URL.createObjectURL(record.cover);
+      image.onload = () => URL.revokeObjectURL(image.src);
+      card.classList.add("has-cover");
+      card.insertBefore(image, card.firstChild);
+    }).catch(() => {});
   });
 }
 function playBookArrival() {
@@ -470,7 +520,10 @@ function playBookArrival() {
 async function openLibraryBook(book, animate = false) {
   try {
     let source;
-    if (book.kind === "file") {
+    if (book.kind === "cloud") {
+      source = book.pdfUrl;
+      if (!source) throw new Error("The shared book PDF link is unavailable.");
+    } else if (book.kind === "file") {
       source = await getStoredPdf(book.id);
       if (!source) throw new Error("This PDF is no longer available in browser storage. Please add it again.");
     } else {
@@ -548,42 +601,78 @@ async function loadPdfSource(source, book, animate = false) {
     const pageElements = [];
     const savedPage = Math.max(0, Math.min((readProgress()[book.id] || 0), pdf.numPages - 1));
 
+    const isPhone = window.matchMedia("(max-width: 650px)").matches;
+    const renderedPages = new Set();
+    const renderingPages = new Map();
+    const pageCanvases = [];
+    // Build lightweight page shells immediately; render only the pages the reader is near.
     for (let i = 1; i <= pdf.numPages; i++) {
-      const pdfPage = await pdf.getPage(i);
-      const base = pdfPage.getViewport({scale: 1});
-      const scale = Math.min(520 / base.width, 700 / base.height);
-      const viewport = pdfPage.getViewport({scale});
-      const canvas = document.createElement("canvas");
-      const context = canvas.getContext("2d", {alpha:false});
-      canvas.width = Math.floor(viewport.width * 1.5);
-      canvas.height = Math.floor(viewport.height * 1.5);
-      await pdfPage.render({canvasContext:context, viewport:pdfPage.getViewport({scale:scale * 1.5})}).promise;
       const page = document.createElement("div"); page.className = "page";
       const inner = document.createElement("div"); inner.className = "page-inner";
+      inner.style.position = "relative";
+      const canvas = document.createElement("canvas");
+      canvas.setAttribute("aria-label", `Page ${i}`);
       canvas.style.width = "100%"; canvas.style.height = "calc(100% - 26px)"; canvas.style.objectFit = "contain";
-      inner.appendChild(canvas);
       const number = document.createElement("div"); number.className = "page-number"; number.textContent = String(i);
-      inner.appendChild(number); page.appendChild(inner); bookEl.appendChild(page); pageElements.push(page);
-      setUploadProgress(12 + Math.round((i / pdf.numPages) * 76), `Rendering page ${i} of ${pdf.numPages}…`);
-      statusEl.textContent = `Preparing pages… ${i} / ${pdf.numPages}`;
+      inner.append(canvas, number); page.appendChild(inner); bookEl.appendChild(page);
+      pageElements.push(page); pageCanvases.push(canvas);
     }
+    async function renderOnePage(pageIndex) {
+      if (pageIndex < 0 || pageIndex >= pdf.numPages || renderedPages.has(pageIndex)) return;
+      if (renderingPages.has(pageIndex)) return renderingPages.get(pageIndex);
+      const task = (async () => {
+        const pdfPage = await pdf.getPage(pageIndex + 1);
+        const base = pdfPage.getViewport({scale:1});
+        const targetWidth = isPhone ? 420 : 560;
+        const scale = Math.min(targetWidth / base.width, 760 / base.height);
+        const outputScale = isPhone ? 1.35 : Math.min(window.devicePixelRatio || 1, 1.75);
+        const viewport = pdfPage.getViewport({scale:scale * outputScale});
+        const canvas = pageCanvases[pageIndex];
+        const context = canvas.getContext("2d", {alpha:false, desynchronized:true});
+        canvas.width = Math.ceil(viewport.width);
+        canvas.height = Math.ceil(viewport.height);
+        await pdfPage.render({canvasContext:context, viewport}).promise;
+        renderedPages.add(pageIndex);
+        pdfPage.cleanup();
+      })().finally(() => renderingPages.delete(pageIndex));
+      renderingPages.set(pageIndex, task);
+      return task;
+    }
+    async function renderNearPage(center) {
+      const nearby = [center, center + 1, center - 1, center + 2, center - 2];
+      for (const pageIndex of nearby) {
+        if (pageIndex >= 0 && pageIndex < pdf.numPages && !renderedPages.has(pageIndex)) {
+          await renderOnePage(pageIndex);
+        }
+      }
+    }
+    // Render the opening spread first, rather than waiting for every page in a long book.
+    await renderNearPage(savedPage);
+    setUploadProgress(88, `Opening page ${savedPage + 1}…`);
+    statusEl.textContent = `Opening ${book.name}…`;
     setUploadProgress(92, "Binding your book…");
     emptyState.hidden = true; bookEl.hidden = false;
-    const width = Math.min(480, Math.max(300, Math.floor((shell.clientWidth - 70) / 2)));
-    const height = Math.round(width * 1.36);
+    // PageFlip width is the width of one page in portrait mode.
+    const availableWidth = Math.max(280, Math.min(520, shell.clientWidth - (isPhone ? 26 : 70)));
+    const width = Math.floor(availableWidth);
+    const height = Math.floor(Math.min(isPhone ? 620 : 760, width * 1.38));
     pageFlip = new St.PageFlip(bookEl, {
-      width, height, size:"stretch", minWidth:280, maxWidth:520, minHeight:380, maxHeight:760,
-      showCover:true, usePortrait:true, drawShadow:true, maxShadowOpacity:.58,
-      flippingTime:1150, useMouseEvents:true, mobileScrollSupport:false, swipeDistance:30,
-      showPageCorners:true, startPage:savedPage, autoSize:true, clickEventForward:true
+      width, height, size:"stretch", minWidth:260, maxWidth:520, minHeight:350, maxHeight:760,
+      showCover:true, usePortrait:true, drawShadow:!isPhone, maxShadowOpacity:isPhone ? .18 : .38,
+      flippingTime:isPhone ? 620 : 850, useMouseEvents:true, mobileScrollSupport:true, swipeDistance:isPhone ? 18 : 30,
+      showPageCorners:!isPhone, startPage:savedPage, autoSize:true, clickEventForward:true
     });
     pageFlip.loadFromHTML(pageElements);
-    pageFlip.on("flip", e => { updateReaderUI(e.data); saveProgress(book.id, e.data); });
+    pageFlip.on("flip", e => {
+      updateReaderUI(e.data); saveProgress(book.id, e.data);
+      // Render upcoming pages in the background so page turns stay responsive.
+      renderNearPage(e.data).catch(err => console.warn("Background page render failed", err));
+    });
     pageFlip.on("init", e => updateReaderUI(e.data));
     setControls(true); updateReaderUI(savedPage);
     setUploadProgress(100, savedPage ? `Welcome back. Resuming at page ${savedPage + 1}.` : "Your book is ready. Enjoy reading.");
     statusEl.textContent = savedPage ? `Resumed: ${currentPdfName} · page ${savedPage + 1}` : `Now reading: ${currentPdfName}`;
-    await new Promise(resolve => setTimeout(resolve, 500));
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     hideUploadScene();
     if (animate) playBookArrival();
     renderLibrary();
@@ -629,12 +718,31 @@ document.getElementById("add-url").addEventListener("click", addPdfUrl);
 document.getElementById("pdf-url").addEventListener("keydown", e => { if (e.key === "Enter") addPdfUrl(); });
 libraryBooks = readMeta();
 renderLibrary();
-window.addEventListener("atelier:shared-books", event => {
-  const shared = event.detail || [];
-  const personal = libraryBooks.filter(book => !book.shared);
-  libraryBooks = [...shared, ...personal];
-  saveMeta(); renderLibrary();
-});
+
+async function loadSharedBooks() {
+  const config = window.ATELIER_SUPABASE_CONFIG || {};
+  if (!config.url || !config.anonKey || config.url.includes("YOUR_PROJECT") || config.anonKey.includes("YOUR_SUPABASE")) return;
+  try {
+    const client = window.supabase.createClient(config.url, config.anonKey);
+    const { data, error } = await client.from("books")
+      .select("id,title,author,description,category,pdf_path,cover_path,created_at")
+      .eq("published", true).order("created_at", {ascending:false});
+    if (error) throw error;
+    const cloudBooks = (data || []).map(row => ({
+      id: "cloud-" + row.id, name: row.title, kind: "cloud",
+      author: row.author || "", description: row.description || "", category: row.category || "",
+      pdfUrl: client.storage.from("books").getPublicUrl(row.pdf_path).data.publicUrl,
+      coverUrl: row.cover_path ? client.storage.from("books").getPublicUrl(row.cover_path).data.publicUrl : "",
+      addedAt: row.created_at
+    }));
+    libraryBooks = [...cloudBooks, ...libraryBooks.filter(book => book.kind !== "cloud")];
+    renderLibrary();
+  } catch (error) {
+    console.error("Shared Atelier library could not be loaded:", error);
+    statusEl.textContent = "The shared library could not be loaded. Check the Supabase setup.";
+  }
+}
+loadSharedBooks();
 
 fileInput.addEventListener("change", e => openPdf(e.target.files[0]));
 emptyFile.addEventListener("change", e => openPdf(e.target.files[0]));
@@ -665,40 +773,5 @@ shell.addEventListener("drop", e => {
   else statusEl.textContent = "Drop a PDF file to open it.";
 });
 </script>
-
-<script type="module">
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
-const status = document.getElementById("status");
-if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY || SUPABASE_URL.includes("YOUR_") || SUPABASE_PUBLISHABLE_KEY.includes("YOUR_")) {
-  console.warn("Atelier shared library is not configured yet. Add Supabase credentials to supabase-config.js.");
-} else {
-  const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-  async function loadSharedBooks() {
-    try {
-      const { data, error } = await supabase.from("books").select("id,title,author,description,category,file_path,cover_path,published,created_at").eq("published", true).order("created_at", { ascending: false });
-      if (error) throw error;
-      const shared = (data || []).map(row => {
-        const { data: pdf } = supabase.storage.from("books").getPublicUrl(row.file_path);
-        const cover = row.cover_path ? supabase.storage.from("books").getPublicUrl(row.cover_path).data.publicUrl : null;
-        return { id: row.id, name: row.title, kind: "url", url: pdf.publicUrl, addedAt: new Date(row.created_at).getTime(), shared: true, coverUrl: cover, author: row.author };
-      });
-      const personal = (JSON.parse(localStorage.getItem("atelier-library-meta-v1") || "[]")).filter(b => !b.shared);
-      window.__atelierSharedBooks = shared;
-      // Keep personal items and shared catalogue together in the existing 3D shelf.
-      const merged = [...shared, ...personal];
-      localStorage.setItem("atelier-library-meta-v1", JSON.stringify(merged));
-      // Existing classic script exposes its library array only lexically, so refresh via a small event hook.
-      window.dispatchEvent(new CustomEvent("atelier:shared-books", { detail: shared }));
-    } catch (err) {
-      console.error("Could not load Atelier shared library:", err);
-      status.textContent = "Shared library could not be loaded. Check Supabase configuration and database policies.";
-    }
-  }
-  window.addEventListener("atelier:shared-books", () => {});
-  await loadSharedBooks();
-}
-</script>
-
 </body>
 </html>
