@@ -172,7 +172,7 @@ body.book-arriving #flight-fog{animation:fogTrail 1.4s ease-out both}
 #book-wrap{width:100%;min-width:0;overflow:hidden;touch-action:pan-y}
 #book{max-width:100%;filter:drop-shadow(0 12px 12px #0006)}
 .page-inner{padding:clamp(7px,1.5vw,18px)}
-.page canvas{image-rendering:auto;-webkit-user-select:none;user-select:none}
+.page canvas{image-rendering:auto;-webkit-user-select:none;user-select:none;display:block;max-width:100%;height:auto;backface-visibility:hidden}
 .toolbar button,.footer-controls button,.upload-label{min-height:42px;touch-action:manipulation}
 @media(max-width:650px){
   body{background-attachment:scroll}
@@ -204,7 +204,7 @@ body.book-arriving #flight-fog{animation:fogTrail 1.4s ease-out both}
   .stf__item.--flipping{filter:none}
   .page{box-shadow:inset 0 0 0 1px #a58b6322}
   .page-inner{padding:6px}
-  .page canvas{max-height:calc(100% - 20px);box-shadow:none}
+  .page canvas{max-height:calc(100% - 20px);box-shadow:none;image-rendering:auto}
   .page-number{font-size:10px;margin-top:5px}
   .progress-area{gap:8px;margin-top:14px;font-size:10px}
   .footer-controls{margin-top:12px}
@@ -623,9 +623,13 @@ async function loadPdfSource(source, book, animate = false) {
       const task = (async () => {
         const pdfPage = await pdf.getPage(pageIndex + 1);
         const base = pdfPage.getViewport({scale:1});
-        const targetWidth = isPhone ? 420 : 560;
-        const scale = Math.min(targetWidth / base.width, 760 / base.height);
-        const outputScale = isPhone ? 1.35 : Math.min(window.devicePixelRatio || 1, 1.75);
+        // Render at a substantially higher backing resolution than the CSS size.
+        // This prevents PDF text from being enlarged from a small bitmap on phones.
+        const targetWidth = isPhone ? 760 : 1000;
+        const targetHeight = isPhone ? 1180 : 1500;
+        const scale = Math.min(targetWidth / base.width, targetHeight / base.height);
+        const devicePixelRatio = window.devicePixelRatio || 1;
+        const outputScale = Math.min(Math.max(devicePixelRatio, isPhone ? 1.8 : 1.5), 2.25);
         const viewport = pdfPage.getViewport({scale:scale * outputScale});
         const canvas = pageCanvases[pageIndex];
         const context = canvas.getContext("2d", {alpha:false, desynchronized:true});
